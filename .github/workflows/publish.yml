@@ -1,0 +1,32 @@
+# Every change to main publishes the index as a new release; flint fetches
+# https://github.com/flint-editor/extensions/releases/latest/download/index.ini and checks it against
+# sha256sums.txt. bump.yml publishes too when it pins new releases (a push made with the workflow's
+# own token starts no other workflow).
+name: publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      - name: Generate
+        run: go run ./tools/genindex -out dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat dist/index.ini
+          tag="index-$(date -u +%Y%m%d-%H%M%S)"
+          gh release create "$tag" dist/index.ini dist/sha256sums.txt --target "$GITHUB_SHA" \
+            --title "$tag" --notes "The flint extensions index."

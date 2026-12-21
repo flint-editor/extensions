@@ -1,0 +1,97 @@
+# Hourly (and on demand): a listed extension with a newer release gets its pin moved to it. For
+# flint-editor's own extensions the new pin is committed to main and a new index is published at
+# once, after checking the release's archives against its sha256sums.txt (genindex -check) and the
+# build attestation against the tag's commit and the extension's own release workflow; every flint
+# then updates on its next daily check. Other owners' extensions get a pull request (a person
+# reviews the source between the pinned commits and merges).
+name: bump
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [release]
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      - name: Pin new releases
+        id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          git config user.name "flint index bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          own_changed=no
+          for f in */*.ini; do
+            case $f in pending/* | tools/*) continue ;; esac
+            full=${f%.ini}; owner=${full%%/*}; name=${full#*/}
+            have=$(sed -n 's/^tag = //p' "$f")
+            tag=$(gh release view -R "$full" --json tagName --jq .tagName 2>/dev/null || true)
+            [ -n "$tag" ] && [ "$tag" != "$have" ] || continue
+            sums=$(gh release download "$tag" -R "$full" -p sha256sums.txt -O - 2>/dev/null) || { echo "$full $tag: no sha256sums.txt"; continue; }
+            commit=$(git ls-remote "https://github.com/$full" "refs/tags/$tag^{}" "refs/tags/$tag" | tail -1 | cut -f1)
+            [ -n "$commit" ] || { echo "$full $tag: no commit for the tag"; continue; }
+            pin() {
+              sed -i -e "s/^tag = .*/tag = $tag/" -e "s/^commit = .*/commit = $commit/" "$f"
+              for t in linux-x86_64 macos-arm64 windows-x64; do
+                d=$(echo "$sums" | awk -v a="$name-$t.tar.gz" '$2 == a || $2 == "*" a { print $1 }')
+                if [ -n "$d" ]; then
+                  if grep -q "^sha256\.$t = " "$f"; then sed -i "s/^sha256\.$t = .*/sha256.$t = $d/" "$f"; else echo "sha256.$t = $d" >> "$f"; fi
+                else
+                  sed -i "/^sha256\.$t = /d" "$f"
+                fi
+              done
+            }
+            if [ "$owner" = "flint-editor" ]; then
+              pin
+              # the archives were built from the tag's commit by the extension's own release workflow
+              t=$(echo "$sums" | awk '{ sub(/^\*/, "", $2); print $2 }' | grep -m1 "^$name-.*\.tar\.gz$")
+              dir=$(mktemp -d)
+              gh release download "$tag" -R "$full" -p "$t" -D "$dir"
+              if ! gh attestation verify "$dir/$t" -R "$full" --source-digest "$commit" \
+                  --signer-workflow "$full/.github/workflows/release.yml"; then
+                echo "::warning::$full $tag: the attestation does not match; not pinned"
+                git checkout -- "$f"; continue
+              fi
+              git commit -q -m "$full $tag" -- "$f"
+              own_changed=yes
+              echo "pinned $full $tag"
+            else
+              branch="bump-$name-$tag"
+              git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null && continue
+              base=$(git rev-parse HEAD)
+              git checkout -q -b "$branch"
+              pin
+              git commit -q -m "$full $tag" -- "$f" && git push -q origin "$branch"
+              gh pr create --head "$branch" --title "$full $tag" --body "A new release of $full. Review the source between the pinned commits before merging."
+              git checkout -q -
+            fi
+          done
+          echo "changed=$own_changed" >> "$GITHUB_OUTPUT"
+      - name: Check
+        if: steps.pin.outputs.changed == 'yes'
+        run: go run ./tools/genindex -check
+      - name: Push and publish
+        if: steps.pin.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          git push origin HEAD:main
+          go run ./tools/genindex -out dist
+          cat dist/index.ini
+          tag="index-$(date -u +%Y%m%d-%H%M%S)"
+          gh release create "$tag" dist/index.ini dist/sha256sums.txt --target "$(git rev-parse HEAD)" \
+            --title "$tag" --notes "The flint extensions index."
