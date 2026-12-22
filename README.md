@@ -14,6 +14,7 @@ the release's `sha256sums.txt`, and keeps it in `$XDG_STATE_HOME/flint/extension
 | [flint-editor/tests](https://github.com/flint-editor/tests) | Go, Rust, Python and JavaScript/TypeScript tests in the Testing view: run, debug, diffs, coverage |
 | [flint-editor/jupyter](https://github.com/flint-editor/jupyter) | Jupyter notebooks (`.ipynb`) and their kernels |
 | [flint-editor/docker](https://github.com/flint-editor/docker) | Containers, images, volumes, Docker contexts and Colima, Docker Hub |
+| [flint-editor/vcs](https://github.com/flint-editor/vcs) | GitHub and GitLab (Enterprise and self-managed too): pull requests, reviews in flint's diff, comments, merge, checks and re-runs |
 | [flint-editor/flow-icons](https://github.com/flint-editor/flow-icons) | Flow Icons file icon themes |
 | [flint-editor/material-icons](https://github.com/flint-editor/material-icons) | Material Icon Theme file icons |
 
