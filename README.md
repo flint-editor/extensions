@@ -17,6 +17,10 @@ the release's `sha256sums.txt`, and keeps it in `$XDG_STATE_HOME/flint/extension
 | [flint-editor/vcs](https://github.com/flint-editor/vcs) | GitHub and GitLab (Enterprise and self-managed too): pull requests, reviews in flint's diff, comments, merge, checks and re-runs |
 | [flint-editor/flow-icons](https://github.com/flint-editor/flow-icons) | Flow Icons file icon themes |
 | [flint-editor/material-icons](https://github.com/flint-editor/material-icons) | Material Icon Theme file icons |
+| [flint-editor/catppuccin-icons](https://github.com/flint-editor/catppuccin-icons) | Catppuccin file icons: Latte, Frappé, Macchiato and Mocha |
+| [flint-editor/symbols-icons](https://github.com/flint-editor/symbols-icons) | Symbols, minimal file icons |
+| [flint-editor/jetbrains-icons](https://github.com/flint-editor/jetbrains-icons) | File icons of the JetBrains IDEs' new UI |
+| [flint-editor/vscode-icons](https://github.com/flint-editor/vscode-icons) | vscode-icons file icons |
 
 ## Installing an extension in flint
 
