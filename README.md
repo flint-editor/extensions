@@ -21,6 +21,12 @@ the release's `sha256sums.txt`, and keeps it in `$XDG_STATE_HOME/flint/extension
 | [flint-editor/symbols-icons](https://github.com/flint-editor/symbols-icons) | Symbols, minimal file icons |
 | [flint-editor/jetbrains-icons](https://github.com/flint-editor/jetbrains-icons) | File icons of the JetBrains IDEs' new UI |
 | [flint-editor/vscode-icons](https://github.com/flint-editor/vscode-icons) | vscode-icons file icons |
+| [flint-editor/vscode-great-icons](https://github.com/flint-editor/vscode-great-icons) | VSCode Great Icons file icons |
+| [flint-editor/modern-material-icons](https://github.com/flint-editor/modern-material-icons) | Icons Modern Material, Material-style file icons |
+| [flint-editor/fantasticons](https://github.com/flint-editor/fantasticons) | FantastIcons, colourful file icons |
+| [flint-editor/bearded-icons](https://github.com/flint-editor/bearded-icons) | Bearded Icons file icons (GPL-3.0) |
+| [flint-editor/seti-icons](https://github.com/flint-editor/seti-icons) | Seti UI file icons, as VS Code ships them |
+| [flint-editor/charmed-icons](https://github.com/flint-editor/charmed-icons) | Charmed Icons: Charmed, Soft, Warm and Light |
 
 ## Installing an extension in flint
 
